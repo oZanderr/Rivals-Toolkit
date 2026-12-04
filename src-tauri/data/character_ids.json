@@ -1,6 +1,6 @@
 {
   "source": "https://raw.githubusercontent.com/donutman07/MarvelRivalsCharacterIDs/main/MarvelRivalsCharacterIDs.md",
-  "generated_at": "2026-11-26T16:40:29.554Z",
+  "generated_at": "2026-12-04T14:34:43.939Z",
   "characters": {
     "1011": {
       "name": "Hulk",
@@ -37,6 +37,9 @@
       "name": "Storm",
       "skins": {
         "1015001": "Default",
+        "1015002": "SAPPHIRE STORM",
+        "1015004": "ROSE QUARTZ",
+        "1015005": "BLACK SPINEL",
         "1015100": "Ivory Breeze",
         "1015101": "WILL OF GALACTA",
         "1015300": "QUEEN OF ORPHANS",
@@ -80,6 +83,9 @@
       "name": "Human Torch",
       "skins": {
         "1017001": "Default",
+        "1017002": "CHRONAL FLARE",
+        "1017004": "CERULEAN CYCLE",
+        "1017005": "MAGENTA MOMENT",
         "1017100": "First Family",
         "1017101": "Blood Blaze",
         "1017102": "SILVER SPARK",
@@ -253,6 +259,7 @@
       "name": "Black Panther",
       "skins": {
         "1026001": "Default",
+        "1026005": "SUBLIME SOVEREIGN",
         "1026100": "ORISHA BLOOD",
         "1026101": "Golden Panther",
         "1026300": "Galactic Claw",
@@ -304,6 +311,9 @@
       "name": "Magik",
       "skins": {
         "1029001": "Default",
+        "1029002": "AMETHYST ABYSS",
+        "1029004": "AMBER ARCANA",
+        "1029005": "VERDANT VORTEX",
         "1029100": "AMETHEYST ARMOR",
         "1029101": "WILL OF GALACTA",
         "1029300": "Punkchild",
@@ -330,6 +340,7 @@
       "skins": {
         "1030001": "Default",
         "1030002": "MOONJACK HACKER",
+        "1030004": "WILL OF GALACTA",
         "1030100": "Golden Moonlight",
         "1030101": "Blood Moon Knight",
         "1030300": "Lunar General",
@@ -482,6 +493,7 @@
       "name": "Magneto",
       "skins": {
         "1037001": "Default",
+        "1037005": "SUBLIME MASTER",
         "1037100": "UNCANNY BLACKSTEEL",
         "1037101": "WILL OF GALACTA",
         "1037102": "BLACK & GOLD",
@@ -531,6 +543,7 @@
       "name": "Thor",
       "skins": {
         "1039001": "Default",
+        "1039007": "SUBLIME HERALD",
         "1039100": "MIDGARD UMBER",
         "1039300": "Worthy Waves",
         "1039301": "LIGHTNING FAST",
@@ -617,6 +630,7 @@
       "name": "Star-Lord",
       "skins": {
         "1043001": "Default",
+        "1043002": "GAME-LORD",
         "1043100": "JOVIAL STAR",
         "1043102": "IGNITE STAR-LORD",
         "1043103": "Luminous Legend",
@@ -1088,6 +1102,7 @@
       "skins": {
         "1068001": "Default",
         "1068002": "STEADFAST SWORDSMAN",
+        "1068005": "AURORA TWILIGHT",
         "1068007": "X-FORCE",
         "1068008": "HOPE SOARED"
       }
