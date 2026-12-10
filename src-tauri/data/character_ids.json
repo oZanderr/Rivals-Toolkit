@@ -1,6 +1,6 @@
 {
   "source": "https://raw.githubusercontent.com/donutman07/MarvelRivalsCharacterIDs/main/MarvelRivalsCharacterIDs.md",
-  "generated_at": "2026-12-04T14:34:43.939Z",
+  "generated_at": "2026-12-10T22:15:14.611Z",
   "characters": {
     "1011": {
       "name": "Hulk",
@@ -259,6 +259,7 @@
       "name": "Black Panther",
       "skins": {
         "1026001": "Default",
+        "1026002": "POLAR PANTHER",
         "1026005": "SUBLIME SOVEREIGN",
         "1026100": "ORISHA BLOOD",
         "1026101": "Golden Panther",
@@ -408,6 +409,9 @@
       "name": "Black Widow",
       "skins": {
         "1033001": "Default",
+        "1033003": "FROSTBITE FAIRY",
+        "1033004": "BLUEBELL BLIZZARD",
+        "1033005": "LILAC LULLABY",
         "1033006": "IGNITE · BLACK WIDOW",
         "1033100": "Lethal Toxicity",
         "1033300": "Lion's Heartbeat",
@@ -469,6 +473,7 @@
       "skins": {
         "1035510": "PETER PARKER: THE PHOTOGRAPHER",
         "1036001": "Default",
+        "1036002": "WINTER NEIGHBOR",
         "1036100": "SCARLET SPIDER",
         "1036101": "Chasm",
         "1036102": "Black & Gold",
@@ -1053,6 +1058,9 @@
       "name": "Jubilee",
       "skins": {
         "1064001": "Default",
+        "1064002": "SNOWY SPARKLER",
+        "1064005": "GINGERBREAD GLOW",
+        "1064006": "STARLIGHT SPARK",
         "1064100": "COOL COMBUSTION",
         "1064101": "CRIMSON CROWN",
         "1064300": "VAMPY JAMMIES",
@@ -1065,6 +1073,7 @@
       "name": "Rogue",
       "skins": {
         "1065001": "Default",
+        "1065002": "JINGLE BELLE",
         "1065100": "Queen's Defense",
         "1065101": "SEARING SPELLSTRIPE",
         "1065102": "WILL OF GALACTA",
@@ -1092,6 +1101,7 @@
       "name": "Gorr",
       "skins": {
         "1067001": "Default",
+        "1067002": "HOLIDAY HORROR",
         "1067100": "BLUE REQUIEM",
         "1067101": "GODS' GRAVEYARD",
         "1067300": "DIVINE DESTROYER"
@@ -1105,6 +1115,15 @@
         "1068005": "AURORA TWILIGHT",
         "1068007": "X-FORCE",
         "1068008": "HOPE SOARED"
+      }
+    },
+    "1071": {
+      "name": "Dracula",
+      "skins": {
+        "1071001": "Default",
+        "1071002": "LORD OF THE DAMNED",
+        "1071004": "IMMORTAL SCOURGE",
+        "1071005": "CRIMSON COUNT"
       }
     }
   }
