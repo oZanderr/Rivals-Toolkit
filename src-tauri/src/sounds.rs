@@ -1,6 +1,6 @@
 //! Sound mod builder backed by rebnk for BNK parsing/repacking.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::fs;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
@@ -39,97 +39,138 @@ static BNK_CACHE: OnceLock<Mutex<HashMap<String, Vec<u8>>>> = OnceLock::new();
 const BNK_ENTRY_NAME: &str = "Marvel/Content/WwiseAudio/bnk_ui_battle.bnk";
 const BNK_MATCH: &str = "bnk_ui_battle.bnk";
 
+/// A slot names its HIRC Sound object, not the media it plays: game updates re-source sounds
+/// under new media ids while the objects keep theirs.
 struct SoundSlot {
-    wem_id: u32,
+    sound_id: u32,
     key: &'static str,
     label: &'static str,
 }
 
-/// WEM IDs silenced when their trigger slot is replaced (e.g. avoid overlap of duplicate SFX).
-const SILENCE_COMPANIONS: &[(u32, &str)] = &[(1071347262, "bodyshot_kill")];
+/// Sounds silenced when their trigger slot is replaced (e.g. avoid overlap of duplicate SFX).
+const SILENCE_COMPANIONS: &[(u32, &str)] = &[(480701051, "bodyshot_kill")];
 
 const SOUND_SLOTS: &[SoundSlot] = &[
     SoundSlot {
-        wem_id: 975983943,
+        sound_id: 181235746,
         key: "bodyshot_hit",
         label: "bodyshot hit",
     },
     SoundSlot {
-        wem_id: 681577199,
+        sound_id: 708656394,
         key: "headshot_hit",
         label: "headshot hit",
     },
     SoundSlot {
-        wem_id: 1066162905,
+        sound_id: 731184180,
         key: "bodyshot_kill",
         label: "bodyshot kill",
     },
     SoundSlot {
-        wem_id: 1011085352,
+        sound_id: 192899273,
         key: "headshot_kill",
         label: "headshot kill",
     },
     SoundSlot {
-        wem_id: 201900974,
+        sound_id: 334283044,
         key: "killstreak_2k",
         label: "double kill",
     },
     SoundSlot {
-        wem_id: 863035871,
+        sound_id: 525712677,
         key: "killstreak_3k",
         label: "triple kill",
     },
     SoundSlot {
-        wem_id: 741756168,
+        sound_id: 637540727,
         key: "killstreak_4k",
         label: "quad kill",
     },
     SoundSlot {
-        wem_id: 403900834,
+        sound_id: 45999626,
         key: "killstreak_5k",
         label: "penta kill",
     },
     SoundSlot {
-        wem_id: 623489461,
+        sound_id: 832398519,
         key: "killstreak_6k",
         label: "hexa kill",
     },
     SoundSlot {
-        wem_id: 47027831,
+        sound_id: 555359969,
         key: "killstreak_7k",
         label: "septa kill",
     },
     SoundSlot {
-        wem_id: 267915878,
+        sound_id: 1061051116,
         key: "heal_direct",
         label: "heal tick",
     },
     SoundSlot {
-        wem_id: 516301180,
+        sound_id: 252214716,
         key: "heal_pack_pickup",
         label: "health pack",
     },
     SoundSlot {
-        wem_id: 775556792,
+        sound_id: 930787928,
         key: "kf_assist",
         label: "kill assist",
     },
     SoundSlot {
-        wem_id: 1033171184,
+        sound_id: 839726276,
         key: "kf_heal_to_kill",
         label: "healed teammate killed enemy",
     },
     SoundSlot {
-        wem_id: 379333292,
+        sound_id: 832200547,
         key: "kf_teammate_kill",
         label: "teammate kill",
     },
     SoundSlot {
-        wem_id: 56073220,
+        sound_id: 497199162,
         key: "kf_teammate_died",
         label: "teammate killed",
     },
 ];
+
+/// The media id each HIRC Sound object of a bank plays, by object id.
+fn sound_sources(bnk: &rebnk::BnkFile) -> HashMap<u32, u32> {
+    let mut sources = HashMap::new();
+    let Some(hirc) = bnk.sections.iter().find_map(|section| match section {
+        rebnk::Section::Raw(raw) if &raw.tag == b"HIRC" => Some(raw.body.as_slice()),
+        _ => None,
+    }) else {
+        return sources;
+    };
+    let read_u32 = |at: usize| {
+        hirc.get(at..at + 4)
+            .and_then(|b| b.try_into().ok())
+            .map(u32::from_le_bytes)
+    };
+    let mut pos = 4;
+    while let Some(&kind) = hirc.get(pos)
+        && let Some(size) = read_u32(pos + 1)
+    {
+        // A Sound's body: its id, plugin id, stream type, then its media id.
+        if kind == 2
+            && let Some(id) = read_u32(pos + 5)
+            && let Some(media) = read_u32(pos + 14)
+        {
+            sources.insert(id, media);
+        }
+        pos += 5 + size as usize;
+    }
+    sources
+}
+
+fn sound_media<'a>(
+    bnk: &'a rebnk::BnkFile,
+    sources: &HashMap<u32, u32>,
+    sound_id: u32,
+) -> Option<&'a rebnk::WemEntry> {
+    let media = sources.get(&sound_id)?;
+    bnk.wems.iter().find(|w| w.id == *media)
+}
 
 const SILENCE_SAMPLE_RATE: u32 = 48000;
 /// 10ms of silence at 48kHz.
@@ -269,31 +310,31 @@ fn build_sound_pak(
     let bnk = rebnk::parse_bnk_from_bytes(&bnk_bytes, Path::new(BNK_ENTRY_NAME))
         .map_err(|e| format!("Failed to parse BNK: {e}"))?;
 
-    let bnk_ids: HashSet<u32> = bnk.wems.iter().map(|w| w.id).collect();
+    let sources = sound_sources(&bnk);
 
     // Verify all requested slots exist in BNK before doing expensive WAV conversion.
+    let mut pending: Vec<(u32, &'static str, &SoundInput)> = Vec::new();
     for slot in SOUND_SLOTS {
-        if wavs.contains_key(slot.key) && !bnk_ids.contains(&slot.wem_id) {
+        let Some(input) = wavs.get(slot.key) else {
+            continue;
+        };
+        let Some(wem) = sound_media(&bnk, &sources, slot.sound_id) else {
             return Err(format!(
-                "WEM ID {} ({}) not found in BNK; the game may have been updated",
-                slot.wem_id, slot.label
+                "Sound {} ({}) not found in {BNK_MATCH}; the game may have been updated",
+                slot.sound_id, slot.label
             ));
-        }
+        };
+        pending.push((wem.id, slot.label, input));
     }
-
-    let pending: Vec<(&'static SoundSlot, &SoundInput)> = SOUND_SLOTS
-        .iter()
-        .filter_map(|slot| wavs.get(slot.key).map(|input| (slot, input)))
-        .collect();
 
     let converted: Vec<(u32, &'static str, Vec<u8>)> = concurrency::POOL.install(|| {
         pending
             .par_iter()
-            .map(|(slot, input)| {
+            .map(|&(wem_id, label, input)| {
                 let (wem_bytes, _) =
                     audio::convert_to_bytes_with_gain(Path::new(&input.path), input.gain_db)
-                        .map_err(|e| format!("{} WAV conversion failed: {e}", slot.label))?;
-                Ok((slot.wem_id, slot.label, wem_bytes))
+                        .map_err(|e| format!("{label} WAV conversion failed: {e}"))?;
+                Ok((wem_id, label, wem_bytes))
             })
             .collect::<Result<Vec<_>, String>>()
     })?;
@@ -305,12 +346,12 @@ fn build_sound_pak(
         summary_parts.push(label.to_string());
     }
 
-    for &(companion_id, trigger_key) in SILENCE_COMPANIONS {
+    for &(companion, trigger_key) in SILENCE_COMPANIONS {
         if wavs.contains_key(trigger_key)
-            && !replacements.contains_key(&companion_id)
-            && bnk_ids.contains(&companion_id)
+            && let Some(wem) = sound_media(&bnk, &sources, companion)
+            && !replacements.contains_key(&wem.id)
         {
-            replacements.insert(companion_id, silence_wem());
+            replacements.insert(wem.id, silence_wem());
         }
     }
 
@@ -358,12 +399,16 @@ fn extract_sound_pak_core(
     let bnk_bytes = read_bnk_from_pak(pak_path, &entry)?;
     let bnk = rebnk::parse_bnk_from_bytes(&bnk_bytes, Path::new(BNK_ENTRY_NAME))
         .map_err(|e| format!("Failed to parse BNK: {e}"))?;
+    let sources = sound_sources(&bnk);
 
     // Load original game BNK for comparison. If unavailable, every slot present
     // in the mod's BNK is extracted (no diff filter); the caller is told so.
     let (original_bnk, baseline_warning) = match get_or_extract_bnk(game_root) {
         Ok(bytes) => match rebnk::parse_bnk_from_bytes(&bytes, Path::new(BNK_ENTRY_NAME)) {
-            Ok(parsed) => (Some(parsed), None),
+            Ok(parsed) => {
+                let sources = sound_sources(&parsed);
+                (Some((parsed, sources)), None)
+            }
             Err(e) => {
                 eprintln!("rivals-toolkit: failed to parse game BNK for baseline diff: {e}");
                 (None, Some(format!("could not parse game BNK ({e})")))
@@ -383,13 +428,13 @@ fn extract_sound_pak_core(
     let mut slot_paths: HashMap<String, PathBuf> = HashMap::new();
 
     for slot in SOUND_SLOTS {
-        let Some(wem) = bnk.wems.iter().find(|w| w.id == slot.wem_id) else {
+        let Some(wem) = sound_media(&bnk, &sources, slot.sound_id) else {
             continue;
         };
 
         // Skip WEMs that match the original game data
-        if let Some(ref orig) = original_bnk
-            && let Some(orig_wem) = orig.wems.iter().find(|w| w.id == slot.wem_id)
+        if let Some((orig, orig_sources)) = &original_bnk
+            && let Some(orig_wem) = sound_media(orig, orig_sources, slot.sound_id)
             && wem.data == orig_wem.data
         {
             continue;
@@ -516,8 +561,70 @@ pub(crate) async fn load_sound_mod_for_edit(
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
-    use super::sanitize_mod_name;
+    use std::collections::HashMap;
+    use std::path::Path;
+
+    use super::{
+        BNK_ENTRY_NAME, SILENCE_COMPANIONS, SOUND_SLOTS, get_or_extract_bnk, sanitize_mod_name,
+        sound_media, sound_sources,
+    };
+
+    fn hirc_object(kind: u8, id: u32, rest: &[u8]) -> Vec<u8> {
+        let mut object = vec![kind];
+        object.extend((4 + rest.len() as u32).to_le_bytes());
+        object.extend(id.to_le_bytes());
+        object.extend(rest);
+        object
+    }
+
+    fn sound(id: u32, media: u32) -> Vec<u8> {
+        let mut rest = 0x0004_0001u32.to_le_bytes().to_vec();
+        rest.push(0);
+        rest.extend(media.to_le_bytes());
+        rest.extend(100u32.to_le_bytes());
+        hirc_object(2, id, &rest)
+    }
+
+    #[test]
+    fn sound_objects_name_the_media_they_play() {
+        let mut body = 3u32.to_le_bytes().to_vec();
+        body.extend(sound(731184180, 1066162906));
+        body.extend(hirc_object(4, 5, &[1, 2, 3]));
+        body.extend(sound(480701051, 1071347263));
+        body.extend([2, 200, 0]);
+        let bnk = rebnk::BnkFile {
+            name: String::new(),
+            wems: Vec::new(),
+            sections: vec![rebnk::Section::Raw(rebnk::RawSection {
+                tag: *b"HIRC",
+                body,
+            })],
+        };
+        assert_eq!(
+            sound_sources(&bnk),
+            HashMap::from([(731184180, 1066162906), (480701051, 1071347263)])
+        );
+    }
+
+    /// Set `RIVALS_GAME_ROOT` (and `OODLE_LIB_PATH`) to a real install to run this.
+    #[test]
+    fn every_slot_plays_media_in_the_games_bank() {
+        let Ok(game_root) = std::env::var("RIVALS_GAME_ROOT") else {
+            return;
+        };
+        let bytes = get_or_extract_bnk(&game_root).unwrap();
+        let bnk = rebnk::parse_bnk_from_bytes(&bytes, Path::new(BNK_ENTRY_NAME)).unwrap();
+        let sources = sound_sources(&bnk);
+        let missing: Vec<u32> = SOUND_SLOTS
+            .iter()
+            .map(|slot| slot.sound_id)
+            .chain(SILENCE_COMPANIONS.iter().map(|&(id, _)| id))
+            .filter(|&id| sound_media(&bnk, &sources, id).is_none())
+            .collect();
+        assert!(missing.is_empty(), "sounds with no media: {missing:?}");
+    }
 
     #[test]
     fn accepts_plain_name() {
