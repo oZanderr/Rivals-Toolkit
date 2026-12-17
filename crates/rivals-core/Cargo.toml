@@ -26,7 +26,6 @@ dirs.workspace = true
 cityhasher.workspace = true
 blake3.workspace = true
 similar.workspace = true
-sysinfo.workspace = true
 pelite.workspace = true
 flate2.workspace = true
 regex.workspace = true
@@ -40,5 +39,20 @@ archives = ["dep:zip", "dep:sevenz-rust2"]
 # And from rar archives, through UnRAR's C++ sources.
 rar = ["archives", "dep:unrar"]
 
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_System_Diagnostics_ToolHelp",
+] }
+
+[target.'cfg(not(windows))'.dependencies]
+sysinfo.workspace = true
+
 [dev-dependencies]
 rivals-uasset = { path = "../rivals-uasset", features = ["test-support"] }
+
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_System_Diagnostics_ProcessSnapshotting",
+    "Win32_System_Threading",
+] }

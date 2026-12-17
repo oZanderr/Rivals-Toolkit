@@ -47,6 +47,7 @@ ddsfile = "0.6"
 similar = { version = "2", default-features = false }
 clap = { version = "4", features = ["derive"] }
 sysinfo = { version = "0.33", default-features = false, features = ["system"] }
+windows-sys = "0.61"
 mimalloc = { version = "0.1", default-features = false }
 zip = { version = "8.2.0", default-features = false, features = ["deflate"] }
 sevenz-rust2 = { version = "0.20", default-features = false, features = ["compress", "util"] }
