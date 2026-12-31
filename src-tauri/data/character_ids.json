@@ -1,6 +1,6 @@
 {
   "source": "https://raw.githubusercontent.com/donutman07/MarvelRivalsCharacterIDs/main/MarvelRivalsCharacterIDs.md",
-  "generated_at": "2026-12-17T12:42:58.733Z",
+  "generated_at": "2026-12-31T14:10:35.565Z",
   "characters": {
     "1011": {
       "name": "Hulk",
@@ -50,6 +50,7 @@
         "1015504": "Queen of Wakanda",
         "1015800": "MARVEL TŌKON: FIGHTING SOULS",
         "1015802": "SACRED SKIES",
+        "1015803": "AFTERGLOW",
         "1015804": "CRIMSON CLOUDS"
       }
     },
@@ -431,6 +432,9 @@
       "skins": {
         "1034001": "Default",
         "1034002": "SILVER CENTURION",
+        "1034003": "NEW ARCTIC ARMOR",
+        "1034005": "AMBER ARC",
+        "1034006": "SOLAR FLARE",
         "1034100": "ARMOR MODEL 42",
         "1034300": "Blood Edge Armor",
         "1034301": "IRON MARINER",
@@ -618,6 +622,7 @@
       "name": "Peni Parker",
       "skins": {
         "1042001": "Default",
+        "1042003": "MATSURI MECH",
         "1042100": "OLIVE SKIMMER",
         "1042101": "Blue Tarantula",
         "1042300": "Yatsukahagi",
@@ -790,6 +795,9 @@
       "name": "Invisible Woman",
       "skins": {
         "1050001": "Default",
+        "1050003": "MANHATTAN MIRAGE",
+        "1050004": "NOIR NIGHTFALL",
+        "1050005": "SCARLET SNOWDROP",
         "1050100": "First Family",
         "1050101": "Blood Shield",
         "1050103": "Will of Galacta",
@@ -844,6 +852,7 @@
       "name": "Iron Fist",
       "skins": {
         "1052001": "Default",
+        "1052002": "PAWS OF IRON",
         "1052100": "Martial Arts Savant",
         "1052101": "WILL OF GALACTA",
         "1052300": "Lion's Gaze",
@@ -865,6 +874,9 @@
       "name": "Emma Frost",
       "skins": {
         "1053001": "Default",
+        "1053003": "FROSTBITE FEMME",
+        "1053006": "ROSY RIME",
+        "1053007": "SPARKLING SPRITZ",
         "1053100": "Blue Sapphire",
         "1053101": "Will of Galacta",
         "1053102": "Golden Diamond",
@@ -887,6 +899,7 @@
       "name": "Phoenix",
       "skins": {
         "1054001": "Default",
+        "1054002": "BLACK QUEEN",
         "1054100": "The Return of Jean Grey",
         "1054101": "Emerald Flames",
         "1054102": "WILL OF GALACTA",
